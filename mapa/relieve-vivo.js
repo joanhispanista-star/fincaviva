@@ -16,11 +16,27 @@ const CLAVE = 'relieve'
 // Un mosaico PNG → sus píxeles. Se pide sin conversión de color: la altura va
 // escrita en el rojo, el verde y el azul, y un «arreglo» de color del navegador
 // la dañaría (por eso hornear() revisa que las alturas tengan sentido).
+// Cuánto se espera cada mosaico (unos 150 KB). En la finca la señal puede
+// quedarse «conectada» sin pasar un solo dato: sin este tope la descarga no
+// terminaba nunca, la pantalla decía «bajando» para siempre y el botón de
+// reintentar no volvía a salir.
+const TOPE_MOSAICO_MS = 45000
+
 async function traerMosaico(z, x, y) {
   const url = FUENTE_RELIEVE.plantilla.replace('{z}', z).replace('{x}', x).replace('{y}', y)
-  const r = await fetch(url, { mode: 'cors', credentials: 'omit' })
-  if (!r.ok) throw new Error(`El servidor del relieve respondió ${r.status}`)
-  const blob = await r.blob()
+  const corte = new AbortController()
+  const reloj = setTimeout(() => corte.abort(), TOPE_MOSAICO_MS)
+  let blob
+  try {
+    const r = await fetch(url, { mode: 'cors', credentials: 'omit', signal: corte.signal })
+    if (!r.ok) throw new Error(`el servidor del relieve respondió ${r.status}`)
+    blob = await r.blob()
+  } catch (e) {
+    // Dicho en cristiano: «Load failed» o «AbortError» no le dicen nada a nadie.
+    throw new Error(e.name === 'AbortError' ? 'la señal está muy lenta' : e instanceof TypeError ? 'se cortó la señal' : e.message)
+  } finally {
+    clearTimeout(reloj)
+  }
   let img
   try {
     img = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })

@@ -184,13 +184,16 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .mision:first-of-type { border-top: 0; }
 .mision .xp { margin-left: auto; font-weight: 800; color: var(--oro-osc); font-size: 12px; white-space: nowrap; }
 .mision.hecha span:nth-child(2) { color: var(--tinta-suave); text-decoration: line-through; }
-.hud-abajo { left: 10px; right: 10px; bottom: calc(var(--nav) + 14px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; }
+/* 22 px y no 14: debajo va el crédito del relieve (.hud-credito, unos 15 px de
+   alto). Con 14 el crédito pisaba el borde de abajo de los botones. El aviso y
+   la ficha del mapa (más abajo) van 8 px más arriba por lo mismo. */
+.hud-abajo { left: 10px; right: 10px; bottom: calc(var(--nav) + 22px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: center; }
 .hud-abajo .btn { flex: 1; max-width: 150px; min-height: 52px; font-size: 13px; flex-direction: column; gap: 0; padding: 6px; }
 .hud-abajo .btn span { font-size: 22px; }
-.hud-aviso { left: 10px; right: 10px; bottom: calc(var(--nav) + 84px + env(safe-area-inset-bottom)); text-align: center; }
+.hud-aviso { left: 10px; right: 10px; bottom: calc(var(--nav) + 92px + env(safe-area-inset-bottom)); text-align: center; }
 .hud-aviso span { display: inline-block; padding: 5px 10px; font-size: 11px; font-weight: 700; background: #fff4cc; color: #6b4e00; border-radius: 10px; box-shadow: var(--sombra); }
 .hud-credito { right: 6px; bottom: calc(var(--nav) + 2px + env(safe-area-inset-bottom)); font-size: 9px; color: rgba(0, 0, 0, 0.55); background: rgba(255, 255, 255, 0.6); padding: 1px 6px; border-radius: 6px; }
-.ficha-mapa { left: 50%; transform: translateX(-50%); bottom: calc(var(--nav) + 80px + env(safe-area-inset-bottom)); width: min(92vw, 380px); }
+.ficha-mapa { left: 50%; transform: translateX(-50%); bottom: calc(var(--nav) + 88px + env(safe-area-inset-bottom)); width: min(92vw, 380px); }
 .sin-3d { padding-top: 190px; }
 @media (max-width: 720px) {
   .hud-misiones { display: none; }
@@ -253,7 +256,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .escribir-meta > summary { list-style: none; }
 /* La ficha del mapa crece con la escalera: sin tope tapaba el tablero de arriba
    en un celular bajo, y el botón quedaba fuera de la pantalla. */
-.ficha-mapa .tarjeta { max-height: calc(100vh - var(--nav) - 250px - env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--nav) - 250px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+.ficha-mapa .tarjeta { max-height: calc(100vh - var(--nav) - 258px - env(safe-area-inset-bottom)); max-height: calc(100dvh - var(--nav) - 258px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
 /* En un iPhone con la barra de Safari la ficha no cabe entera: el título (con la ✕) y el botón que sube se quedan fijos y lo de la mitad se desplaza. */
 .ficha-mapa .tarjeta > .fila-flex:first-child { position: sticky; top: -14px; z-index: 2; margin: -14px -16px 0; padding: 8px 16px 2px; background: var(--papel); }
 .ficha-mapa .tarjeta > a.btn.oro[href^="#/nivel/"] { position: sticky; bottom: -6px; z-index: 2; box-shadow: 0 3px 0 var(--oro-osc), 0 0 0 8px var(--papel); }

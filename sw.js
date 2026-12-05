@@ -3,6 +3,8 @@
 // Primero la red (con 4 s de paciencia) y si no hay, lo guardado. Al revés
 // (primero lo guardado) la app abriría más rápido pero mezclaría archivos de
 // versiones distintas después de cada publicación, y eso rompe los módulos.
+// Cuando la red falla una vez, los pedidos que siguen no la esperan (ver
+// `sinRedHasta`, más abajo): es lo que pasa en la finca.
 // Las fotos satelitales y el relieve (de otro dominio) no se guardan aquí: el
 // relieve de la finca lo guarda la app en el teléfono (mapa/relieve-vivo.js).
 //
@@ -12,7 +14,7 @@
 // la hay: en la finca.
 
 const ARCHIVOS = ["./","./app/app.js","./app/estilos.css","./app/fotos.js","./app/panorama.js","./app/pantallas/ajustes.js","./app/pantallas/anotar.js","./app/pantallas/aprende.js","./app/pantallas/calendario.js","./app/pantallas/construir.js","./app/pantallas/cuentas.js","./app/pantallas/escanear.js","./app/pantallas/finca.js","./app/pantallas/logros.js","./app/pantallas/niveles.js","./app/pantallas/precios.js","./app/pantallas/sistemas.js","./app/ui.js","./datos/clima-zona.json","./datos/energia.json","./datos/gallinas.json","./datos/legal-mercado.json","./datos/niveles.json","./datos/tecnicas-alimento.json","./datos/tecnicas-bosque.json","./datos/tecnicas-cultivo.json","./datos/tecnicas-energia.json","./datos/tecnicas-gallinas.json","./datos/tecnicas-suelo.json","./datos/terreno-ejemplo-paisaje.bin","./datos/terreno-ejemplo-paisaje.json","./datos/terreno-ejemplo.bin","./datos/terreno-ejemplo.json","./iconos/icono-180.png","./iconos/icono-192.png","./iconos/icono-512.png","./iconos/icono.svg","./index.html","./lib/almacen.js","./lib/demo.js","./lib/fechas.js","./lib/graficos.js","./lib/imagenes-guardadas.js","./lib/juego.js","./lib/libro.js","./lib/luna.js","./lib/modelo.js","./lib/niveles.js","./lib/precios.js","./lib/rebano.js","./lib/relieve-descarga.js","./lib/topografia.js","./manifest.webmanifest","./mapa/controles.js","./mapa/modelos.js","./mapa/modelos3d.js","./mapa/mundo.js","./mapa/realista.js","./mapa/relieve-vivo.js","./mapa/relieve.js","./mapa/vida.js","./vendor/three/three.module.js"]
-const CACHE = 'finca-viva-20261124-1658'
+const CACHE = 'finca-viva-20261205-1111'
 
 // Las imágenes del mapa con gráficos realistas (mapa/texturas/ y los modelos de
 // mapa/modelos3d/, unos 3 MB) son
@@ -69,6 +71,17 @@ self.addEventListener('message', (e) => {
   if (e.data?.tipo === 'guardar-imagenes') e.waitUntil(guardarImagenes())
 })
 
+// La señal de la finca: «conectada», pero no pasa un dato. Con la regla de
+// arriba sola, cada tanda de archivos esperaba sus 4 s antes de salir de lo
+// guardado, y abrir el mapa eran 15 a 25 s de pantalla quieta (una tanda por
+// cada archivo que pide a otro). Ahora, cuando un pedido falla o se pasa de la
+// paciencia, los siguientes salen de lo guardado sin esperar a la red durante
+// medio minuto; el primero que se pida después la vuelve a probar. Con buena
+// señal no cambia nada: sigue siendo primero la red.
+const PACIENCIA_MS = 4000
+const DESCANSO_MS = 30000
+let sinRedHasta = 0
+
 self.addEventListener('fetch', (e) => {
   const pet = e.request
   const url = new URL(pet.url)
@@ -93,18 +106,23 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     (async () => {
       const cache = await caches.open(CACHE)
+      const loGuardado = async () => {
+        const guardada = await cache.match(pet, { ignoreSearch: true })
+        if (guardada) return guardada
+        if (pet.mode === 'navigate') return (await cache.match('./index.html')) || (await cache.match('./'))
+      }
+      // La red acaba de fallar o de no responder: este pedido no la espera.
+      if (Date.now() < sinRedHasta) {
+        const guardada = await loGuardado()
+        if (guardada) return guardada
+      }
       try {
-        const resp = await Promise.race([fetch(pet), new Promise((_, mal) => setTimeout(() => mal(new Error('lento')), 4000))])
+        const resp = await Promise.race([fetch(pet), new Promise((_, mal) => setTimeout(() => mal(new Error('lento')), PACIENCIA_MS))])
         if (resp.ok) cache.put(pet, resp.clone())
         return resp
       } catch {
-        const guardada = await cache.match(pet, { ignoreSearch: true })
-        if (guardada) return guardada
-        if (pet.mode === 'navigate') {
-          const inicio = await cache.match('./index.html') || await cache.match('./')
-          if (inicio) return inicio
-        }
-        return new Response('Sin conexión y sin copia guardada de este archivo.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+        sinRedHasta = Date.now() + DESCANSO_MS
+        return (await loGuardado()) || new Response('Sin conexión y sin copia guardada de este archivo.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
       }
     })(),
   )

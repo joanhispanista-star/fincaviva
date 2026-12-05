@@ -89,10 +89,14 @@ const ctx = {
   ir(r) { location.hash = '#/' + r },
   atras() { if (history.length > 1) history.back(); else ctx.ir('finca') },
   // TODA escritura pasa por aquí: modifica, guarda, avisa la XP y repinta.
-  cambiar(fn, { mensaje, ir, repintar = true } = {}) {
+  // `ya`: guarda en este instante, sin el cuarto de segundo de espera. Es para
+  // cuando el teléfono está por congelar la página (el escáner, al bloquearse
+  // la pantalla a mitad de un recorrido): un temporizador ya no alcanzaría a sonar.
+  cambiar(fn, { mensaje, ir, repintar = true, ya = false } = {}) {
     fn(estado)
     estado.actualizado = new Date().toISOString()
-    programarGuardado()
+    if (ya) guardarYa()
+    else programarGuardado()
     revisarXP(mensaje)
     if (ir) ctx.ir(ir)
     else if (repintar) pintar()

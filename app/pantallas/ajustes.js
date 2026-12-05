@@ -42,7 +42,7 @@ export async function pantallaAjustes(raiz, ctx) {
 
     <h3 class="seccion">Instalar en el teléfono</h3>
     <div class="tarjeta">
-      ${instalada ? '<p style="margin:0">✅ La app está instalada.</p>' : iphone ? '<p style="margin:0">En Safari toca <b>Compartir</b> (el cuadro con la flecha) y luego <b>«Agregar a inicio»</b>. Ojo: en el iPhone la app instalada puede guardar aparte de Safari y abrir vacía; si ya anotaste aquí, descarga primero un respaldo y recupéralo en la app instalada. Ábrela dos veces con señal y pasa por cada pantalla: desde ahí abre sin internet. Instalada, WebKit (el motor de Safari) dice que no espera borrarle sus datos, pero no lo garantiza: sigue descargando respaldos.</p>' : '<p style="margin:0">En el menú del navegador toca <b>«Instalar app»</b> o <b>«Agregar a la pantalla principal»</b>.</p>'}
+      ${instalada ? '<p style="margin:0">✅ La app está instalada.</p>' : iphone ? '<p style="margin:0">En Safari toca <b>Compartir</b> (el cuadro con la flecha) y luego <b>«Agregar a inicio»</b>. Ojo: en el iPhone la app instalada puede guardar aparte de Safari y abrir vacía; si ya anotaste aquí, descarga primero un respaldo y recupéralo en la app instalada. <b>Si vas a escanear la finca, instala primero:</b> las fotos y el relieve no pasan con el respaldo. Abre la app instalada una vez con señal y déjala medio minuto en el mapa: desde ahí abre sin internet. Instalada, WebKit (el motor de Safari) dice que no espera borrarle sus datos, pero no lo garantiza: sigue descargando respaldos.</p>' : '<p style="margin:0">En el menú del navegador toca <b>«Instalar app»</b> o <b>«Agregar a la pantalla principal»</b>.</p>'}
       <p class="suave chico" style="margin-bottom:0">Almacenamiento ${persistida ? 'protegido: el navegador no lo borra para hacer espacio' : 'sin protección todavía: instala la app y descarga respaldos'}.</p>
     </div>
 
@@ -53,7 +53,7 @@ export async function pantallaAjustes(raiz, ctx) {
 
     <h3 class="seccion">Zona de peligro</h3>
     <button class="btn peligro ancho" data-borrar>Borrar todos los datos de este teléfono</button>
-    <p class="suave chico">Finca Viva ${esc(document.querySelector('meta[name=version]')?.content || '0.1')} · los datos viven solo en este teléfono.</p>
+    <p class="suave chico" data-version>Finca Viva · versión ${esc(document.querySelector('meta[name=version]')?.content || 'sin fecha')} · los datos viven solo en este teléfono.</p>
   </div>`
   enlazar(raiz, ctx)
 
