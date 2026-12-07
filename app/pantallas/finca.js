@@ -174,7 +174,7 @@ export async function pantallaFinca(raiz, ctx) {
         </div>
       </div>
       <div class="tarjeta plata" data-ir="cuentas">
-        <small>UTILIDAD DE ${MESES[mesActual - 1].toUpperCase()}</small>
+        <small>Utilidad de ${MESES[mesActual - 1]}</small>
         <b class="${r.utilidad < 0 ? 'rojo' : 'verde'}">${hayCuentas ? pesos(r.utilidad) : 'Sin cuentas'}</b>
       </div>
       <div class="chips">
@@ -226,11 +226,26 @@ export async function pantallaFinca(raiz, ctx) {
         n._ancho = n.offsetWidth || e.texto.length * 7
       }
       const x = Math.min(Math.max(e.x, n._ancho / 2 + 6), innerWidth - n._ancho / 2 - 6)
-      const caja = { x0: x - n._ancho / 2 - 4, x1: x + n._ancho / 2 + 4, y0: e.y - 26, y1: e.y }
-      const ver = e.visible && e.distancia < 600 && !puestas.some((p) => caja.x0 < p.x1 && caja.x1 > p.x0 && caja.y0 < p.y1 && caja.y1 > p.y0)
-      n.style.display = ver ? '' : 'none'
-      if (ver) {
-        n.style.transform = `translate(${x}px, ${e.y}px) translate(-50%, -100%)`
+      // Si choca con uno ya puesto, se prueba un renglón más arriba antes de
+      // esconderlo: en una finca recién escaneada los sitios quedan cerca, y un
+      // sitio sin letrero parece que no se guardó. El alzado lleva un palito que
+      // baja hasta su sitio (si no, se lee como el letrero de lo de al lado), y
+      // no se alza si el palito cruzaría otro letrero. Más de un renglón ya no.
+      let caja = null, alzada = false
+      if (e.visible && e.distancia < 600) {
+        for (const alzado of [0, 28]) {
+          const c = { x0: x - n._ancho / 2 - 4, x1: x + n._ancho / 2 + 4, y0: e.y - alzado - 26, y1: e.y - alzado }
+          const choca = (p) => c.x0 < p.x1 && c.x1 > p.x0 && c.y0 < p.y1 && c.y1 > p.y0
+          const cruza = (p) => alzado > 0 && e.x > p.x0 && e.x < p.x1 && p.y0 < e.y && p.y1 > c.y1
+          if (!puestas.some((p) => choca(p) || cruza(p))) { caja = c; alzada = alzado > 0; break }
+        }
+      }
+      n.style.display = caja ? '' : 'none'
+      n.classList.toggle('alzada', alzada)
+      if (caja) {
+        n.style.transform = `translate(${x}px, ${caja.y1}px) translate(-50%, -100%)`
+        // Cerca del borde el letrero se corre para caber; el palito sigue en el sitio.
+        if (alzada) n.style.setProperty('--palito', `${Math.round(e.x - x)}px`)
         puestas.push(caja)
       }
     }
@@ -312,8 +327,23 @@ export async function pantallaFinca(raiz, ctx) {
   let mundo = null
   let vivo = true
   const graficos = graficosDelMapa(estado.ajustes.graficos_mapa, estado.ajustes.graficos_elegidos === true)
+  // Mientras el mapa se arma (con poca señal las imágenes tardan hasta 7 s), un
+  // cielo vacío parece una pantalla dañada. El letrero sale solo si tarda: en un
+  // teléfono rápido no alcanza a parpadear.
+  const lienzo = raiz.querySelector('#lienzo')
+  let cargando = null
+  const dibujando = setTimeout(() => {
+    // Todas las pantallas se pintan en la misma raíz: si el usuario ya se fue a
+    // otra, el lienzo de esta ya no está y el letrero no se le cuela a la nueva.
+    if (!vivo || !lienzo.isConnected) return
+    cargando = document.createElement('div')
+    cargando.className = 'hud mapa-cargando'
+    cargando.innerHTML = '<span>🗺️ Dibujando tu finca…</span>'
+    raiz.append(cargando)
+  }, 400)
+  const yaDibujo = () => { clearTimeout(dibujando); cargando?.remove() }
   try {
-    mundo = await crearMundo(raiz.querySelector('#lienzo'), {
+    mundo = await crearMundo(lienzo, {
       base: './',
       // El estilo Satélite está apagado (ver ESTILOS.realista en mapa/mundo.js): quien
       // lo tenía guardado ve el Juguete, no una foto que la licencia no permite.
@@ -328,6 +358,7 @@ export async function pantallaFinca(raiz, ctx) {
       alDibujar: pintarEtiquetas,
       alTocar,
     })
+    yaDibujo()
     // Después de dibujar, para no competirle a lo que el mapa está bajando. Va
     // también si las imágenes no llegaron a tiempo: así quedan para la próxima.
     if (graficos === 'realista' && mundo.info.estilo === 'juguete') guardarImagenes()
@@ -339,10 +370,15 @@ export async function pantallaFinca(raiz, ctx) {
     // mano en las pruebas (con el panel oculto el navegador no lo dibuja solo).
     if (location.hostname === 'localhost') globalThis.FINCA_MAPA = mundo
   } catch (err) {
+    yaDibujo()
     console.error(err)
-    raiz.classList.add('sin-3d')
-    raiz.querySelector('#lienzo').remove()
-    raiz.querySelector('.hud-aviso span').textContent = 'Este teléfono no pudo dibujar el mapa 3D. Todo lo demás funciona.'
+    // Si el usuario ya se fue a otra pantalla, la raíz es de ella y no se toca:
+    // antes, esto le ponía el hueco de «sin 3D» o tumbaba la pantalla nueva.
+    if (lienzo.isConnected) {
+      raiz.classList.add('sin-3d')
+      lienzo.remove()
+      raiz.querySelector('.hud-aviso span').textContent = 'Este teléfono no pudo dibujar el mapa 3D. Todo lo demás funciona.'
+    }
   }
   return () => {
     vivo = false

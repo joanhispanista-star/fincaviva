@@ -24,7 +24,7 @@ export async function pantallaLogros(raiz, ctx) {
       ${dias ? `<p style="margin:10px 0 0;font-weight:800">🔥 ${dias} ${dias === 1 ? 'día' : 'días'} seguidos anotando</p>` : ''}
     </div>
     <h3 class="seccion">Misiones de esta semana</h3>
-    <div class="lista">${misiones.map((m) => `<div class="item"><span class="emoji">${m.hecha ? '✅' : m.emoji}</span><div class="cuerpo"><b>${esc(m.texto)}</b>${m.id === 'costo-huevo' ? `<span>Esta semana va en ${m.valor != null ? '$ ' + numero(m.valor) : '— (faltan datos)'}</span>` : `<div class="barra oro" style="margin-top:6px"><i style="width:${Math.round(m.progreso * 100)}%"></i></div><span>${numero(m.valor)} de ${numero(m.meta)}</span>`}</div><span class="valor" style="color:var(--oro-osc)">+${m.xp}</span></div>`).join('')}</div>
+    <div class="lista">${misiones.map((m) => `<div class="item"><span class="emoji">${m.hecha ? '✅' : m.emoji}</span><div class="cuerpo"><b>${esc(m.texto)}</b>${m.id === 'costo-huevo' ? `<span>Esta semana va en ${m.valor != null ? '$\u00a0' + numero(m.valor) : '— (faltan datos)'}</span>` : `<div class="barra oro" style="margin-top:6px"><i style="width:${Math.round(m.progreso * 100)}%"></i></div><span>${numero(m.valor)} de ${numero(m.meta)}</span>`}</div><span class="valor" style="color:var(--oro-letra, #7a5200)">+${m.xp}</span></div>`).join('')}</div>
     <h3 class="seccion">Los niveles de la finca</h3>
     ${sitios
       ? `<div class="lista">${sitios.map(renglonNivel).join('')}</div><p class="suave chico">Cada sitio sube con mejoras de verdad, con su costo y su fuente. Estos niveles no dan XP.</p>`

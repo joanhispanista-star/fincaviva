@@ -15,6 +15,9 @@
   --verde-claro: #e3f2dc;
   --oro: #f4b63c;
   --oro-osc: #b9770e;
+  /* Dorado para LETRA sobre papel: --oro-osc da 3,6 a 1 y al sol no se lee
+     (la regla pide 4,5); este da 6,8 a 1. --oro-osc queda para sombras y bordes. */
+  --oro-letra: #7a5200;
   --cielo: #59c8ff;
   --rojo: #b93a2e;
   --rojo-claro: #fbe3df;
@@ -61,7 +64,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 /* ---------- Navegación de abajo ---------- */
 #nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center; gap: 4px;
   padding: 6px 8px max(8px, env(safe-area-inset-bottom)); background: rgba(255, 253, 246, 0.96); border-top: 1px solid var(--linea); backdrop-filter: blur(8px); }
-#nav a { flex: 1; max-width: 120px; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px; text-decoration: none; color: var(--tinta-suave); font-size: 11px; font-weight: 700; }
+#nav a { flex: 1; max-width: 120px; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px; text-decoration: none; color: var(--tinta-suave); font-size: 12px; font-weight: 700; }
 #nav a span { font-size: 23px; line-height: 1; }
 #nav a.activo { color: var(--verde-osc); background: var(--verde-claro); }
 #nav a.anotar { color: #4a2f00; background: linear-gradient(180deg, #ffd166, #f4a72c); box-shadow: 0 3px 0 var(--oro-osc); transform: translateY(-8px); }
@@ -73,7 +76,12 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .btn.oro { color: #4a2f00; background: linear-gradient(180deg, #ffd166, #f4a72c); box-shadow: 0 3px 0 var(--oro-osc); }
 .btn.suave { color: var(--verde-osc); background: var(--papel); box-shadow: inset 0 0 0 2px var(--verde); }
 .btn.peligro { background: linear-gradient(180deg, #d9584b, var(--rojo)); box-shadow: 0 3px 0 #7d241c; }
-.btn.chico { min-height: 38px; padding: 6px 12px; font-size: 13px; }
+/* 44 px y no 38: es el mínimo que pide el iPhone para un dedo, y en la finca se
+   toca con las manos sucias. */
+.btn.chico { min-height: 44px; padding: 6px 12px; font-size: 13px; }
+/* Las flechas para cambiar de mes (Cuentas y Calendario): con 38 px y la flecha de
+   13 px se tocaba el título del mes en vez de la flecha. 44 px es lo que pide el iPhone. */
+.btn.flecha-mes { min-width: 52px; min-height: 44px; padding: 0 12px; font-size: 26px; line-height: 1; }
 .btn.ancho { width: 100%; }
 .botonera { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .botonera .btn { flex: 1 1 140px; }
@@ -82,7 +90,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 /* ---------- Indicadores ---------- */
 .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .kpi { background: var(--papel); border-radius: 16px; padding: 12px 14px; box-shadow: var(--sombra); }
-.kpi small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--tinta-suave); }
+.kpi small { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--tinta-suave); }
 .kpi b { display: block; font-size: 22px; margin-top: 2px; }
 .kpi i { display: block; font-style: normal; font-size: 12px; color: var(--tinta-suave); margin-top: 2px; }
 .kpi.grande { grid-column: 1 / -1; }
@@ -108,8 +116,10 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .lista .cuerpo details .suave { font-size: inherit; }
 .lista .valor { font-weight: 800; white-space: nowrap; }
 .vacio { text-align: center; padding: 26px 16px; color: var(--tinta-suave); }
-.vacio .emoji { font-size: 42px; display: block; margin-bottom: 6px; }
-.etiqueta { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px; background: var(--verde-claro); color: var(--verde-osc); vertical-align: middle; }
+/* width:auto porque .lista .emoji le pone 32 px, y así el dibujo salía pegado a
+   la izquierda de un mensaje centrado. */
+.vacio .emoji { font-size: 42px; display: block; width: auto; margin: 0 auto 6px; }
+.etiqueta { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 10px; background: var(--verde-claro); color: var(--verde-osc); vertical-align: middle; }
 .etiqueta.oro { background: #fff1cc; color: #7a5200; }
 .etiqueta.rojo { background: var(--rojo-claro); color: var(--rojo); }
 .etiqueta.cielo { background: #dff4ff; color: #04506f; }
@@ -122,6 +132,15 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .campo small { display: block; margin-top: 4px; font-size: 12px; color: var(--tinta-suave); }
 .marcar { display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; margin-bottom: 10px; }
 .marcar input { width: 24px; height: 24px; accent-color: var(--verde); }
+/* Una casilla suelta en una fila (Construir, metas de la familia): se ve de 26 px
+   pero se toca en 44, lo que pide el iPhone. El margen negativo deja la fila con
+   el mismo dibujo de antes. */
+.casilla { display: grid; place-items: center; width: 44px; height: 44px; margin: -9px; flex: none; cursor: pointer; }
+/* Los desplegables sueltos («Lo que dice la ciencia», «De dónde salen estos
+   números»): con su alto natural (16 px) se tocaba lo de al lado. Con relleno, y no
+   con display: flex, para no quitarles el triángulo. Los que tienen su propio
+   dibujo (.hechos, .btn) traen su relleno y le ganan a esta regla. */
+details > summary { cursor: pointer; padding-top: 14px; padding-bottom: 14px; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ob-error { background: var(--rojo-claro); color: var(--rojo); border-radius: 12px; padding: 10px 14px; font-weight: 700; margin-bottom: 12px; }
 .ob-error ul { margin: 4px 0 0; padding-left: 18px; font-weight: 600; }
@@ -151,20 +170,24 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 
 /* ---------- Calendario ---------- */
 .mes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.mes .dsem { text-align: center; font-size: 11px; font-weight: 800; color: var(--tinta-suave); padding: 4px 0; }
+.mes .dsem { text-align: center; font-size: 12px; font-weight: 800; color: var(--tinta-suave); padding: 4px 0; }
 .mes .dia { min-height: 54px; border-radius: 10px; background: var(--papel); padding: 4px; font-size: 12px; position: relative; border: 2px solid transparent; }
 .mes .dia.fuera { opacity: 0.35; }
 .mes .dia.hoy { border-color: var(--verde); }
 .mes .dia.lluvia { background: #e6f4fb; }
 .mes .dia b { font-size: 13px; }
 .mes .dia .luna { position: absolute; right: 3px; top: 2px; font-size: 15px; }
-.mes .dia .marcas { display: block; font-size: 11px; line-height: 1.2; margin-top: 2px; }
+.mes .dia .marcas { display: block; font-size: 12px; line-height: 1.2; margin-top: 2px; }
 
 /* ---------- Pantalla de la finca (mapa) ---------- */
 .finca #lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 .finca #etiquetas { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 .etq { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; background: rgba(255, 253, 246, 0.94); padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
 .etq.plan { background: rgba(89, 200, 255, 0.92); color: #04344d; border: 1px dashed #fff; }
+/* Letrero alzado un renglón porque chocaba con otro (pintarEtiquetas en
+   pantallas/finca.js): el palito lo amarra a su sitio. 28 px = lo que se alzó. */
+.etq.alzada::after { content: ''; position: absolute; top: 100%; left: calc(50% + var(--palito, 0px)); width: 2px; height: 28px; margin-left: -1px; background: rgba(255, 253, 246, 0.94); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); pointer-events: none; }
+.etq.plan.alzada::after { background: rgba(89, 200, 255, 0.92); }
 .hud { position: fixed; z-index: 5; pointer-events: none; }
 .hud > * { pointer-events: auto; }
 .hud-arriba { top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 8px; max-width: 760px; margin: 0 auto; }
@@ -172,9 +195,12 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .jugador > div:last-child { flex: 1; min-width: 0; }
 .avatar { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe08a, #f4b63c); display: grid; place-items: center; font-size: 22px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); flex: none; }
 .jugador b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.jugador .nivel { font-size: 11px; font-weight: 700; color: var(--verde-osc); white-space: nowrap; margin-bottom: 3px; }
+/* El mapa se mira al sol: nada del HUD por debajo de 12 px. El rótulo de la plata
+   va en minúsculas y no en MAYÚSCULAS: a 12 px ocupa menos que antes a 10 px y le
+   deja al nombre de la finca el mismo espacio en un iPhone de 375 px. */
+.jugador .nivel { font-size: 12px; font-weight: 700; color: var(--verde-osc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
 .plata { margin: 0; padding: 6px 14px; text-align: center; cursor: pointer; }
-.plata small { display: block; font-size: 10px; font-weight: 800; color: var(--tinta-suave); white-space: nowrap; letter-spacing: 0.02em; }
+.plata small { display: block; font-size: 12px; font-weight: 700; color: var(--tinta-suave); white-space: nowrap; }
 .plata b { font-size: 19px; }
 .chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { margin: 0; padding: 5px 11px; font-size: 13px; font-weight: 700; white-space: nowrap; border-radius: 16px; cursor: pointer; }
@@ -182,7 +208,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .hud-misiones .tarjeta { margin: 0; padding: 10px 12px; }
 .mision { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; padding: 6px 0; border-top: 1px dashed var(--linea); }
 .mision:first-of-type { border-top: 0; }
-.mision .xp { margin-left: auto; font-weight: 800; color: var(--oro-osc); font-size: 12px; white-space: nowrap; }
+.mision .xp { margin-left: auto; font-weight: 800; color: var(--oro-letra); font-size: 12px; white-space: nowrap; }
 .mision.hecha span:nth-child(2) { color: var(--tinta-suave); text-decoration: line-through; }
 /* 22 px y no 14: debajo va el crédito del relieve (.hud-credito, unos 15 px de
    alto). Con 14 el crédito pisaba el borde de abajo de los botones. El aviso y
@@ -191,7 +217,13 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .hud-abajo .btn { flex: 1; max-width: 150px; min-height: 52px; font-size: 13px; flex-direction: column; gap: 0; padding: 6px; }
 .hud-abajo .btn span { font-size: 22px; }
 .hud-aviso { left: 10px; right: 10px; bottom: calc(var(--nav) + 92px + env(safe-area-inset-bottom)); text-align: center; }
-.hud-aviso span { display: inline-block; padding: 5px 10px; font-size: 11px; font-weight: 700; background: #fff4cc; color: #6b4e00; border-radius: 10px; box-shadow: var(--sombra); }
+.hud-aviso span { display: inline-block; padding: 5px 10px; font-size: 12px; font-weight: 700; background: #fff4cc; color: #6b4e00; border-radius: 10px; box-shadow: var(--sombra); }
+/* «Dibujando tu finca…» (pantallas/finca.js): sale solo si el mapa tarda más de
+   0,4 s y se quita en cuanto dibuja. Va sobre el cielo vacío, donde se está mirando. */
+.mapa-cargando { left: 10px; right: 10px; top: 42%; text-align: center; }
+.mapa-cargando span { display: inline-block; padding: 9px 16px; font-size: 15px; font-weight: 800; background: var(--papel); color: var(--tinta); border-radius: 999px; box-shadow: var(--sombra); animation: latido 1.6s ease-in-out infinite; }
+@keyframes latido { 50% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .mapa-cargando span { animation: none; } }
 .hud-credito { right: 6px; bottom: calc(var(--nav) + 2px + env(safe-area-inset-bottom)); font-size: 9px; color: rgba(0, 0, 0, 0.55); background: rgba(255, 255, 255, 0.6); padding: 1px 6px; border-radius: 6px; }
 .ficha-mapa { left: 50%; transform: translateX(-50%); bottom: calc(var(--nav) + 88px + env(safe-area-inset-bottom)); width: min(92vw, 380px); }
 .sin-3d { padding-top: 190px; }
@@ -235,17 +267,17 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .falta b { display: block; line-height: 1.25; }
 .falta em { font-style: normal; font-size: 12px; color: var(--tinta-suave); }
 .falta .valor { margin-left: auto; font-weight: 800; white-space: nowrap; text-align: right; }
-.falta .valor small { display: block; font-weight: 700; font-size: 11px; color: #7a5200; line-height: 1.25; }
+.falta .valor small { display: block; font-weight: 700; font-size: 12px; color: #7a5200; line-height: 1.25; }
 .falta .valor small.verde { color: var(--verde-osc); }
 .falta .valor small.suave { color: var(--tinta-suave); }
 .mejora { background: var(--papel); border-radius: var(--radio); box-shadow: var(--sombra); padding: 13px 15px; margin-bottom: 12px; }
 .mejora.hecha { box-shadow: none; border: 1px solid var(--linea); }
 .mejora h4 { margin: 0 0 6px; font-size: 16px; line-height: 1.25; }
 .mejora dl { display: grid; grid-template-columns: 58px 1fr; gap: 5px 10px; margin: 0 0 8px; font-size: 13.5px; line-height: 1.35; }
-.mejora dt { font-weight: 800; color: var(--tinta-suave); font-size: 11px; padding-top: 2px; text-transform: uppercase; }
+.mejora dt { font-weight: 800; color: var(--tinta-suave); font-size: 12px; padding-top: 2px; text-transform: uppercase; }
 .mejora dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .mejora .fuente { font-size: 12px; color: var(--tinta-suave); }
-.mejora .fuente summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 700; }
+.mejora .fuente summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
 .mejora .fuente summary::after { content: ' ▾'; white-space: pre; }
 .mejora .fuente ul { margin: 0; padding-left: 18px; }
 .mejora .fuente li, .mejora .fuente p { margin: 0 0 4px; overflow-wrap: anywhere; }

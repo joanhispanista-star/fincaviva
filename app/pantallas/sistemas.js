@@ -65,7 +65,7 @@ export async function pantallaSistemas(raiz, ctx) {
     <p class="suave">Cada gallinero, cultivo o abono lleva sus propias cuentas: lo que gasta, lo que produce y cuánto cuesta cada cosa.</p>
     ${activos.length
       ? `<div class="lista">${activos.map((s) => `<div class="item tocable" data-ir="sistema/${esc(s.id)}"><span class="emoji">${TIPOS_SISTEMA[s.tipo]?.emoji || '📦'}</span><div class="cuerpo"><b>${esc(s.nombre)}</b><span>${datoClave(s, estado, hoy)}</span></div><span>›</span></div>`).join('')}</div>`
-      : '<div class="lista"><div class="vacio"><span class="emoji">🌱</span>Aún no hay sistemas. Empieza por el gallinero.</div></div>'}
+      : '<div class="lista"><div class="vacio"><span class="emoji">🌱</span>Aún no hay sistemas. Empieza por el gallinero.<a class="btn oro ancho" href="#/nuevo-sistema/gallinas" style="margin-top:14px">🐔 Crear el gallinero</a></div></div>'}
     <a class="btn ancho" href="#/nuevo-sistema">➕ Nuevo sistema</a>
   </div>`
   enlazar(raiz, ctx)

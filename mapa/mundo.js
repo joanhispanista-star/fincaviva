@@ -162,9 +162,13 @@ function dentroLindero(x, z, lindero, margen = 0) {
 // finca (lo construido, sin bosque, frutales ni planes) quepa a lo ancho de la
 // pantalla. Sirve para cualquier finca, no solo la de ejemplo: cuando el campesino
 // ponga la suya, la primera vista ya la muestra entera.
-function encuadre(finca, azimut, aspecto, fovVertical) {
+// Exportada solo para las pruebas (pruebas/encuadre.test.js): ninguna pantalla la usa.
+export function encuadre(finca, azimut, aspecto, fovVertical, elevacion = 0) {
   const paisaje = ['bosque', 'frutales']
-  let nucleo = finca.objetos.filter((o) => !o.plan && !paisaje.includes(o.tipo))
+  // En una finca escaneada cada sitio lo marcó el dueño caminando, también los que
+  // todavía son «plan»: si la primera vista los deja por fuera, parece que no se
+  // guardaron. La finca de ejemplo sí deja sus planes para cuando uno la gira.
+  let nucleo = finca.objetos.filter((o) => (finca.escaneada || !o.plan) && !paisaje.includes(o.tipo))
   // Una finca que apenas empieza (solo la casa) se encuadra con lo que planea
   // construir: si no, la primera vista sería un primer plano del techo.
   if (nucleo.length < 3) nucleo = finca.objetos.filter((o) => !paisaje.includes(o.tipo))
@@ -177,9 +181,17 @@ function encuadre(finca, azimut, aspecto, fovVertical) {
     r0 = Math.min(r0, r); r1 = Math.max(r1, r); p0 = Math.min(p0, p); p1 = Math.max(p1, p)
   }
   const rc = (r0 + r1) / 2, pc = (p0 + p1) / 2
-  const medioAncho = (r1 - r0) / 2 + 9 // margen: techos y letreros sobresalen del punto
   const tanH = Math.tan(((fovVertical * Math.PI) / 180) / 2) * aspecto
-  return { objetivo: [rc * der[0] + pc * d[0], rc * der[1] + pc * d[1]], distancia: medioAncho / tanH }
+  // Lo que queda más cerca de la cámara cabe en menos ancho (perspectiva): con la
+  // distancia calculada solo para el centro, el sitio de la orilla cercana salía
+  // cortado. Cada objeto pide la distancia a la que cabe y gana la mayor. El 9
+  // es margen: techos y letreros sobresalen del punto.
+  let distancia = 0
+  for (const o of nucleo) {
+    const r = o.x * der[0] + o.z * der[1], p = o.x * d[0] + o.z * d[1]
+    distancia = Math.max(distancia, (Math.abs(r - rc) + 9) / tanH - (p - pc) * Math.cos(elevacion))
+  }
+  return { objetivo: [rc * der[0] + pc * d[0], rc * der[1] + pc * d[1]], distancia }
 }
 
 function girarFinca(finca) {
@@ -1196,11 +1208,15 @@ export async function crearMundo(lienzo, op = {}) {
   const vertical0 = esVertical(aspecto0)
   const az0 = vertical0 ? estilo.camara.azimutVertical ?? estilo.camara.azimut : estilo.camara.azimut
   const el0 = estilo.camara.elevacion + (vertical0 ? 0.25 : 0)
-  const enc = estilo.diorama ? null : encuadre(finca, az0, aspecto0, fovPara(aspecto0))
+  const enc = estilo.diorama ? null : encuadre(finca, az0, aspecto0, fovPara(aspecto0), el0)
   const [cvx, cvz] = enc ? enc.objetivo : estilo.diorama ? [0, 0] : finca.centroVista || [0, 0]
+  // Una finca escaneada puede tener sus sitios a 200 m uno de otro y al abrir
+  // tienen que verse todos: se aleja hasta 4 veces (420 m; los letreros llegan a
+  // 600) y con los dedos se acerca. La de ejemplo cabe con 2.
+  const alejarHasta = estilo.camara.distancia * (finca.escaneada ? 4 : 2)
   const controles = new Controles(camara, lienzo, {
     ...estilo.camara,
-    distancia: enc ? THREE.MathUtils.clamp(enc.distancia, estilo.camara.distancia * 0.8, estilo.camara.distancia * 2) : estilo.camara.distancia,
+    distancia: enc ? THREE.MathUtils.clamp(enc.distancia, estilo.camara.distancia * 0.8, alejarHasta) : estilo.camara.distancia,
     elevacion: el0,
     azimut: az0,
     objetivo: [cvx, suelo(cvx, cvz), cvz],

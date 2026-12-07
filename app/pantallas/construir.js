@@ -49,7 +49,7 @@ export async function pantallaConstruir(raiz, ctx) {
     <div class="nota">📋 Antes de vender el primer huevo, registra el predio en el ICA como predio pecuario (RSPP): lo exige la Resolución ICA 090464 de 2021 (arts. 3.13, 3.14 y 4), sin número mínimo de aves y también para gallinas de traspatio (norma verificada el 18-nov-2026).</div>
     <h3 class="seccion">Lo que hace falta</h3>
     <div class="lista">${filas.map((f) => `<div class="item">
-      <input type="checkbox" data-paso="${esc(f.id)}" ${f.tarea?.hecha ? 'checked' : ''} style="width:26px;height:26px;accent-color:var(--verde);flex:none" aria-label="Hecho">
+      <label class="casilla"><input type="checkbox" data-paso="${esc(f.id)}" ${f.tarea?.hecha ? 'checked' : ''} style="width:26px;height:26px;accent-color:var(--verde);flex:none" aria-label="Hecho"></label>
       <div class="cuerpo"><b style="white-space:normal;${f.tarea?.hecha ? 'text-decoration:line-through;color:var(--tinta-suave)' : ''}">${f.cantidad > 1 ? `${numero(f.cantidad)} × ` : ''}${esc(f.item)}</b>
         <span>${esEstimado(f.fuente) ? '<span class="etiqueta oro">estimado</span>' : '<span class="etiqueta">precio publicado</span>'}${f.tarea?.hecha ? ` · hecho el ${fechaCorta(f.tarea.fecha_hecha)}` : ''}</span>
         ${!f.tarea?.hecha && tipoDeGasto(f.item) ? `<button class="btn chico suave" data-gasto="${esc(f.id)}" style="margin-top:6px">🧾 Lo compré: anotar el gasto</button>` : ''}

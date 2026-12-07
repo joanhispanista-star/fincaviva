@@ -4,9 +4,12 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 const finito = (n) => typeof n === 'number' && Number.isFinite(n)
 
-export const pesos = (n) => (finito(n) ? (n < 0 ? '−' : '') + '$ ' + Math.round(Math.abs(n)).toLocaleString('es-CO') : '—')
+// El espacio de «$ 36.000» y de «59 %» es uno que no se parte (\u00a0): con uno
+// normal, en una tarjeta angosta el «$» quedaba al final de un renglón y la cifra
+// en el siguiente.
+export const pesos = (n) => (finito(n) ? (n < 0 ? '−' : '') + '$\u00a0' + Math.round(Math.abs(n)).toLocaleString('es-CO') : '—')
 export const numero = (n, dec = 0) => (finito(n) ? n.toLocaleString('es-CO', { maximumFractionDigits: dec }) : '—')
-export const porcentaje = (f, dec = 0) => (finito(f) ? (f * 100).toLocaleString('es-CO', { maximumFractionDigits: dec }) + ' %' : '—')
+export const porcentaje = (f, dec = 0) => (finito(f) ? (f * 100).toLocaleString('es-CO', { maximumFractionDigits: dec }) + '\u00a0%' : '—')
 
 // Lee un número como lo escribe una persona en Colombia: «1.500» son mil
 // quinientos y «2,5» es dos y medio. Con `entero` (plata) se ignoran puntos y comas.

@@ -53,9 +53,9 @@ export async function pantallaCalendario(raiz, ctx, [mesParam]) {
   raiz.innerHTML = `<div class="pantalla">
     ${cabeza('Calendario', { atras: false })}
     <div class="fila-flex" style="margin-bottom:10px">
-      <button class="btn suave chico" data-ir="calendario/${mesMas(mes, -1)}">‹</button>
+      <button class="btn suave chico flecha-mes" data-ir="calendario/${mesMas(mes, -1)}" aria-label="Mes anterior">‹</button>
       <b class="crece" style="text-align:center;font-size:17px">${MESES[nMes - 1]} de ${mes.slice(0, 4)}</b>
-      <button class="btn suave chico" data-ir="calendario/${mesMas(mes, 1)}">›</button>
+      <button class="btn suave chico flecha-mes" data-ir="calendario/${mesMas(mes, 1)}" aria-label="Mes siguiente">›</button>
     </div>
     <div class="mes">
       ${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d) => `<div class="dsem">${d}</div>`).join('')}

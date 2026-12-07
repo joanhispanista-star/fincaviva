@@ -28,9 +28,9 @@ export async function pantallaCuentas(raiz, ctx, [mesParam]) {
   raiz.innerHTML = `<div class="pantalla">
     ${cabeza('Cuentas', { atras: false })}
     <div class="fila-flex" style="margin-bottom:12px">
-      <button class="btn suave chico" data-ir="cuentas/${mesSiguiente(mes, -1)}">‹</button>
+      <button class="btn suave chico flecha-mes" data-ir="cuentas/${mesSiguiente(mes, -1)}" aria-label="Mes anterior">‹</button>
       <b class="crece" style="text-align:center;font-size:17px">${MESES[m - 1]} de ${a}</b>
-      <button class="btn suave chico" data-ir="cuentas/${mesSiguiente(mes, 1)}">›</button>
+      <button class="btn suave chico flecha-mes" data-ir="cuentas/${mesSiguiente(mes, 1)}" aria-label="Mes siguiente">›</button>
     </div>
     ${estado.demo ? '<div class="nota">🧪 Finca de prueba: estos números son inventados.</div>' : ''}
     <div class="kpis">
